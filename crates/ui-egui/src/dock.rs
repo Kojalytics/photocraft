@@ -803,7 +803,12 @@ fn resize(layout: &mut DockLayout, heights: &[(Group, f32)], i: usize, dy: f32) 
 
 /// What `prefs.panelLayout` holds: the live layout and open panels.
 fn snapshot(app: &PhotocraftApp) -> Value {
-    json!({"workspace": app.ui.workspace, "panels": app.ui.panels, "dockTabs": app.ui.dock_tabs, "dock": app.ui.dock, "timelineOpen": app.ui.timeline.open, "docking": app.ui.docking, "dockingHidden": app.ui.docking_hidden, "dockingCollapsed": app.ui.docking_collapsed})
+    // Groups closed only because the page is phone-sized are remembered open (`close_for_phone`).
+    let mut panels = app.ui.panels.clone();
+    for g in &app.ui.panels.closed_for_phone {
+        *g.shown_mut(&mut panels) = true;
+    }
+    json!({"workspace": app.ui.workspace, "panels": panels, "dockTabs": app.ui.dock_tabs, "dock": app.ui.dock, "timelineOpen": app.ui.timeline.open, "docking": app.ui.docking, "dockingHidden": app.ui.docking_hidden, "dockingCollapsed": app.ui.docking_collapsed})
 }
 
 /// Remember the layout in the preferences once the user lets go of the mouse (Workspace ›
@@ -815,6 +820,21 @@ pub fn persist(app: &mut PhotocraftApp, ctx: &egui::Context) {
     let now = snapshot(app);
     if app.session.prefs().panel_layout != now {
         app.session.prefs.edit(|p| p.panel_layout = now);
+    }
+}
+
+/// The web app on a phone-sized page, once at startup: close the dock's panel groups so the
+/// document gets the width. The icon rail stays, and it or the Window menu opens them again; the
+/// remembered layout keeps them open. A customized dock layout is left as the user arranged it.
+pub fn close_for_phone(app: &mut PhotocraftApp) {
+    if app.ui.docking.is_some() {
+        return;
+    }
+    for g in Group::ALL {
+        if g.shown(&app.ui.panels) {
+            *g.shown_mut(&mut app.ui.panels) = false;
+            app.ui.panels.closed_for_phone.push(g);
+        }
     }
 }
 

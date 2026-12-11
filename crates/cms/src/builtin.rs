@@ -83,15 +83,15 @@ impl Builtin {
         match self {
             Builtin::Srgb => "sRGB IEC61966-2.1",
             Builtin::DisplayP3 => "Display P3",
-            Builtin::AdobeRgbCompat => "Adobe RGB (1998)-compatible (PhotoKoja)",
-            Builtin::ProPhotoCompat => "ProPhoto RGB-compatible (ROMM primaries, PhotoKoja)",
-            Builtin::LinearSrgb => "Linear sRGB (PhotoKoja)",
-            Builtin::AcesCg => "ACEScg (AP1, linear, PhotoKoja)",
-            Builtin::Rec2020 => "Rec. ITU-R BT.2020 (PhotoKoja)",
-            Builtin::GrayGamma22 => "Gray Gamma 2.2 (PhotoKoja)",
-            Builtin::SGray => "sGray (sRGB tone curve, PhotoKoja)",
-            Builtin::DotGain20Compat => "Dot Gain 20%-compatible (gamma 1.732, PhotoKoja)",
-            Builtin::LabD50 => "Lab D50 identity (PhotoKoja)",
+            Builtin::AdobeRgbCompat => "Adobe RGB (1998)-compatible (Koja Photo)",
+            Builtin::ProPhotoCompat => "ProPhoto RGB-compatible (ROMM primaries, Koja Photo)",
+            Builtin::LinearSrgb => "Linear sRGB (Koja Photo)",
+            Builtin::AcesCg => "ACEScg (AP1, linear, Koja Photo)",
+            Builtin::Rec2020 => "Rec. ITU-R BT.2020 (Koja Photo)",
+            Builtin::GrayGamma22 => "Gray Gamma 2.2 (Koja Photo)",
+            Builtin::SGray => "sGray (sRGB tone curve, Koja Photo)",
+            Builtin::DotGain20Compat => "Dot Gain 20%-compatible (gamma 1.732, Koja Photo)",
+            Builtin::LabD50 => "Lab D50 identity (Koja Photo)",
             Builtin::CoatedCmyk => crate::synth::DESCRIPTION,
         }
     }
@@ -146,7 +146,7 @@ pub fn srgb() -> &'static Profile {
 /// only assigned to such files, never offered as a working space.
 pub fn linear_gray() -> &'static Profile {
     static PROFILE: OnceLock<Profile> = OnceLock::new();
-    PROFILE.get_or_init(|| gray("Linear Gray (PhotoKoja)", Curve::Gamma(1.0)))
+    PROFILE.get_or_init(|| gray("Linear Gray (Koja Photo)", Curve::Gamma(1.0)))
 }
 
 /// The ICC D65 used for the RGB spaces (chromaticity 0.3127, 0.3290).

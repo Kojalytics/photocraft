@@ -395,7 +395,14 @@ fn display_scale(pref: prefs::UiScale, native: Option<f32>) -> f32 {
 fn sync_display_scale(app: &PhotocraftApp, ctx: &egui::Context) {
     let native = ctx.native_pixels_per_point();
     let native_scale = native.filter(|v| v.is_finite() && *v > 0.0).unwrap_or(1.0);
-    let scale = display_scale(app.session.prefs().interface.ui_scale, native);
+    let pref = app.session.prefs().interface.ui_scale;
+    let mut scale = display_scale(pref, native);
+    // Auto on a phone-sized web page: the host's smaller zoom (`Services::auto_zoom`).
+    if pref == prefs::UiScale::Auto
+        && let Some(zoom) = app.services.auto_zoom
+    {
+        scale *= zoom;
+    }
     ctx.set_zoom_factor(scale / native_scale);
 }
 
@@ -531,7 +538,7 @@ fn persist(app: &mut PhotocraftApp, now: f64) -> Option<f64> {
                 app.ui.status = crate::i18n::fmt(tl!(template), &[("error", &e)]);
                 app.ui.status_error = true;
             } else if failures == SAVE_NOTICE_AFTER {
-                let lines = vec![e, "PhotoKoja keeps retrying; until a save succeeds, preference changes are lost when it closes.".into()];
+                let lines = vec![e, "Koja Photo keeps retrying; until a save succeeds, preference changes are lost when it closes.".into()];
                 let id = crate::notices::post(app, "Preferences can't be saved", lines, true, None);
                 app.prefs_rt.save_retry.notice = Some(id);
             }
@@ -1262,7 +1269,7 @@ fn prefs_body(ui: &mut egui::Ui, f: &mut Map<String, Value>, system: Option<egui
                     f.get("__order").and_then(|o| o.get(&section)).and_then(|v| serde_json::from_value(v.clone()).ok()).unwrap_or_default();
                 if !has_visible_fields(&values, &section) {
                     ui.add_space(4.0);
-                    ui.label(RichText::new(tl!("These settings aren't available in PhotoKoja yet.")).color(t.text_faint));
+                    ui.label(RichText::new(tl!("These settings aren't available in Koja Photo yet.")).color(t.text_faint));
                 } else if let Some(obj) = values.get_mut(&section).and_then(Value::as_object_mut) {
                     section_fields(ui, &section, obj, &order, lang, system, filter);
                     if section == "fileHandling" {
@@ -1972,7 +1979,7 @@ fn shortcuts_body(app: &mut PhotocraftApp, ui: &mut egui::Ui, f: &mut Map<String
             if ui.button(tl!("Reset All to Defaults")).clicked() {
                 overrides.clear();
                 alt_overrides.clear();
-                message = tl!("All shortcuts reset to PhotoKoja defaults.").into();
+                message = tl!("All shortcuts reset to Koja Photo defaults.").into();
                 message_warning = false;
             }
             // A Photoshop set (`.kys`) fills the overrides; the file arrives after this frame
@@ -2101,7 +2108,7 @@ fn set_row(
         Some(s) => *s != now,
         None => now != ShortcutSet::default(),
     };
-    let defaults = tl!("PhotoKoja Defaults").to_string();
+    let defaults = tl!("Koja Photo Defaults").to_string();
     let shown = |name: &str| -> String {
         let base = if name.is_empty() { defaults.clone() } else { name.to_string() };
         if name == active && modified { crate::i18n::fmt(tl!("{set} (modified)"), &[("set", &base)]) } else { base }

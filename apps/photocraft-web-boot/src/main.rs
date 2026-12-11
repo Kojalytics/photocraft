@@ -233,12 +233,12 @@ mod boot {
                     Ok(()) => return,
                     Err(e) => e,
                 };
-                web_sys::console::error_2(&JsValue::from_str("photocraft-web-boot: could not start PhotoKoja:"), &error);
+                web_sys::console::error_2(&JsValue::from_str("photocraft-web-boot: could not start Koja Photo:"), &error);
                 let Some(&wait) = RETRY_AFTER.get(attempt) else {
-                    say("PhotoKoja couldn't be downloaded. Check your connection, then try again: ", true);
+                    say("Koja Photo couldn't be downloaded. Check your connection, then try again: ", true);
                     return;
                 };
-                say("Loading PhotoKoja\u{2026} (the download failed, trying again)", false);
+                say("Loading Koja Photo\u{2026} (the download failed, trying again)", false);
                 sleep(wait).await;
                 attempt += 1;
             }

@@ -13,10 +13,10 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon("../../assets/app-icon/photocraft.ico")
-        .set("ProductName", "PhotoKoja")
-        .set("FileDescription", "PhotoKoja image editor")
+        .set("ProductName", "Koja Photo")
+        .set("FileDescription", "Koja Photo image editor")
         .set("CompanyName", "Kojalytics")
-        .set("LegalCopyright", "Copyright (c) the PhotoKoja authors. MIT OR Apache-2.0.")
+        .set("LegalCopyright", "Copyright (c) the Koja Photo authors. MIT OR Apache-2.0.")
         .set("OriginalFilename", "photocraft.exe")
         .set("InternalName", "photocraft");
     if let Err(e) = res.compile() {

@@ -550,6 +550,9 @@ pub struct Services {
     /// while AppKit's run loop is still going crashes or hangs Touch Bar Macs (#1575, #1458).
     /// Without one, eframe closes the window and the app ends with it.
     pub quit: Option<QuitFn>,
+    /// The interface zoom while Interface › UI Scale is Auto: the web app on a phone-sized page
+    /// zooms out a little so menus and toolbars fit. `None` is 1; a chosen UI Scale wins.
+    pub auto_zoom: Option<f32>,
 }
 
 /// A document histogram being computed off the UI thread: (document, revision, receiver of

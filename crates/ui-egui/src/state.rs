@@ -416,6 +416,10 @@ pub struct Panels {
     /// floating window rather than a modal so the canvas stays usable while a gradient is edited.
     #[serde(default)]
     pub gradient_editor: bool,
+    /// Dock groups closed at startup because the page is phone-sized (`dock::close_for_phone`).
+    /// The remembered layout keeps them open, so a wider window still gets them.
+    #[serde(skip)]
+    pub closed_for_phone: Vec<crate::dock::Group>,
 }
 
 impl Default for Panels {
@@ -438,6 +442,7 @@ impl Default for Panels {
             rail: true,
             menu_bar: true,
             gradient_editor: false,
+            closed_for_phone: Vec::new(),
         }
     }
 }

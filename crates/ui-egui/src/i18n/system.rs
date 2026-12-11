@@ -52,9 +52,12 @@ fn detect_system_tags() -> Vec<String> {
     std::panic::catch_unwind(|| bounded_tags(sys_locale::get_locales())).unwrap_or_default()
 }
 
+/// The browser's languages (`navigator.languages`, e.g. `["de-DE", "en"]`), so Auto follows them.
+/// Chinese, Japanese and Korean are skipped: the page has no system fonts for their UI text.
 #[cfg(all(not(test), target_arch = "wasm32"))]
 fn detect_system_tags() -> Vec<String> {
-    Vec::new()
+    let tags = eframe::web_sys::window().map(|w| w.navigator().languages().iter().filter_map(|l| l.as_string()).collect::<Vec<_>>()).unwrap_or_default();
+    tags.into_iter().filter(|t| !["ja", "ko", "zh"].iter().any(|cjk| t.to_ascii_lowercase().starts_with(cjk))).collect()
 }
 
 #[cfg(test)]

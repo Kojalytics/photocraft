@@ -9,7 +9,7 @@
 # Clean-room: every entry was written from the plain meaning of the English label using ordinary
 # Spanish computing vocabulary (capa, pincel, selección, lienzo ...). No proprietary localisation
 # resource, string table or product UI was consulted or copied; add entries the same way.
-# Product and technology names (PhotoKoja, Kojalytics, OpenType, CMYK, Lab ...) stay in Latin
+# Product and technology names (Koja Photo, Kojalytics, OpenType, CMYK, Lab ...) stay in Latin
 # letters; the trailing "…" of dialog commands is kept.
 
 # Channel Options and New Spot Channel (#3761)
@@ -793,9 +793,9 @@
 	Timeline	Línea de tiempo
 	Tool Presets	Ajustes preestablecidos de herramienta
 	Tools	Herramientas
-	About PhotoKoja	Acerca de PhotoKoja
-	PhotoKoja Website	Sitio web de PhotoKoja
-	PhotoKoja on GitHub	PhotoKoja en GitHub
+	About Koja Photo	Acerca de Koja Photo
+	Koja Photo Website	Sitio web de Koja Photo
+	Koja Photo on GitHub	Koja Photo en GitHub
 	Kojalytics Website	Sitio web de Kojalytics
 	Join the Kojalytics Discord…	Únase al Discord de Kojalytics…
 	Report an Issue…	Informar de un problema…
@@ -850,7 +850,7 @@
 	All Caps	Todo en mayúsculas
 	All Slices	Todos los sectores
 	All User Slices	Todos los sectores de usuario
-	All shortcuts reset to PhotoKoja defaults.	Se restablecieron todos los métodos abreviados a los valores predeterminados de PhotoKoja.
+	All shortcuts reset to Koja Photo defaults.	Se restablecieron todos los métodos abreviados a los valores predeterminados de Koja Photo.
 	Alt	Alt
 	Always use pressure for opacity	Usar siempre la presión para la opacidad
 	Always use pressure for size	Usar siempre la presión para el tamaño
@@ -1101,8 +1101,8 @@
 	Drop an image or PSD anywhere to open it.	Suelte una imagen o un PSD en cualquier lugar para abrirlo.
 	Native file drag-and-drop is unavailable	Arrastrar y soltar archivos de forma nativa no está disponible en Wayland
 	Native file drag-and-drop is not supported on Wayland yet. Use File › Open, or copy the image in your file manager and paste it with {paste}.	Arrastrar y soltar archivos de forma nativa aún no es compatible con Wayland. Use Archivo › Abrir, o copie la imagen en su gestor de archivos y péguela con {paste}.
-	To drop files, start PhotoKoja under XWayland: `{command}`	Para soltar archivos, inicie PhotoKoja con XWayland: `{command}`
-	Or set Preferences › Performance › Linux display server to X11: PhotoKoja then always starts under XWayland.	O establezca Preferencias › Rendimiento › Servidor de pantalla de Linux en X11: PhotoKoja se iniciará siempre con XWayland.
+	To drop files, start Koja Photo under XWayland: `{command}`	Para soltar archivos, inicie Koja Photo con XWayland: `{command}`
+	Or set Preferences › Performance › Linux display server to X11: Koja Photo then always starts under XWayland.	O establezca Preferencias › Rendimiento › Servidor de pantalla de Linux en X11: Koja Photo se iniciará siempre con XWayland.
 	Edit › Paste	Edición › Pegar
 	Duplicate Layers…	Duplicar capas…
 	Duplicate style	Duplicar estilo
@@ -1350,9 +1350,9 @@
 	Perspective Warp is not active	La deformación de perspectiva no está activa
 	Perspective Warp: draw planes along the image's perspective, then switch to Warp	Deformación de perspectiva: dibuje planos siguiendo la perspectiva de la imagen y luego cambie a Deformar
 	Photo Filter	Filtro de fotografía
-	PhotoKoja	PhotoKoja
-	PhotoKoja Manages Colors	PhotoKoja gestiona el color
-	PhotoKoja — an open-source, native image editor written in Rust.	PhotoKoja — un editor de imágenes nativo y de código abierto escrito en Rust.
+	Koja Photo	Koja Photo
+	Koja Photo Manages Colors	Koja Photo gestiona el color
+	Koja Photo — an open-source, native image editor written in Rust.	Koja Photo — un editor de imágenes nativo y de código abierto escrito en Rust.
 	Pin Depth:	Profundidad de la chincheta:
 	Pixel Length:	Longitud en píxeles:
 	Pixels/Centimeter	Píxeles/centímetro
@@ -1428,11 +1428,11 @@
 	Import Shortcuts…	Importar métodos abreviados…
 	Load a keyboard shortcut set saved as .kys	Cargar un conjunto de métodos abreviados de teclado guardado como .kys
 	Imported {n} shortcuts from {file}. Click OK to keep them.	Se importaron {n} métodos abreviados de {file}. Haga clic en Aceptar para conservarlos.
-	{n} commands are not in PhotoKoja.	{n} comandos no existen en PhotoKoja.
+	{n} commands are not in Koja Photo.	{n} comandos no existen en Koja Photo.
 	Keyboard shortcuts imported	Métodos abreviados de teclado importados
 	Your keyboard shortcut set {set} is in use here: {n} shortcuts differ from the defaults. Edit › Keyboard Shortcuts shows them; Reset All to Defaults undoes this.	Su conjunto de métodos abreviados de teclado {set} se usa aquí: {n} métodos abreviados difieren de los predeterminados. Edición › Métodos abreviados de teclado los muestra; Restablecer todo a los valores predeterminados lo deshace.
 	Import keyboard shortcuts?	¿Importar métodos abreviados de teclado?
-	PhotoKoja found your keyboard shortcut set {set} from another image editor on this computer: {n} of its shortcuts differ from PhotoKoja's. Import it?	PhotoKoja encontró en este equipo su conjunto de métodos abreviados de teclado {set} de otro editor de imágenes: {n} de sus métodos abreviados difieren de los de PhotoKoja. ¿Desea importarlo?
+	Koja Photo found your keyboard shortcut set {set} from another image editor on this computer: {n} of its shortcuts differ from Koja Photo's. Import it?	Koja Photo encontró en este equipo su conjunto de métodos abreviados de teclado {set} de otro editor de imágenes: {n} de sus métodos abreviados difieren de los de Koja Photo. ¿Desea importarlo?
 	Edit › Keyboard Shortcuts › Reset All to Defaults undoes an import.	Edición › Métodos abreviados de teclado › Restablecer todo a los valores predeterminados deshace una importación.
 	Don't Import	No importar
 	The keyboard shortcut set was not imported: {error}	No se importó el conjunto de métodos abreviados de teclado: {error}
@@ -1659,7 +1659,7 @@
 	Current Tool	Herramienta actual
 	Custom Shape Tool	Herramienta Forma personalizada
 	Cyans	Cianes
-	Default PhotoKoja Size	Tamaño predeterminado de PhotoKoja
+	Default Koja Photo Size	Tamaño predeterminado de Koja Photo
 	Delete Workspace	Eliminar espacio de trabajo
 	Diamond	Diamante
 	Dimensions:	Dimensiones:
@@ -1770,7 +1770,7 @@
 	Pen Tool	Herramienta Pluma
 	Convert Point Tool	Herramienta Convertir punto
 	Photo	Fotografía
-	PhotoKoja website	Sitio web de PhotoKoja
+	Koja Photo website	Sitio web de Koja Photo
 	Picas	Picas
 	Pillow Emboss	Relieve en almohadilla
 	Pixel Replacement	Sustitución de píxeles
@@ -2109,7 +2109,7 @@
 	System Info	Información del sistema
 	More panels	Más paneles
 	More documents	Más documentos
-	These settings aren't available in PhotoKoja yet.	Estos ajustes aún no están disponibles en PhotoKoja.
+	These settings aren't available in Koja Photo yet.	Estos ajustes aún no están disponibles en Koja Photo.
 	Graphics	Gráficos
 	Reset GPU Backend	Restablecer el backend de GPU
 	Applies at next launch.	Se aplicará en el próximo inicio.
@@ -2318,7 +2318,7 @@
 	Automatic uses GPU acceleration when available and falls back to CPU rendering on errors.	Automático utiliza la GPU cuando está disponible y cambia a la CPU si hay errores.
 	Switched to CPU rendering	Se cambió al renderizado por CPU
 	GPU acceleration could not continue. Your documents are unchanged.	La aceleración GPU no pudo continuar. Los documentos no han cambiado.
-	PhotoKoja is using the CPU image compositor. The window may still use your graphics adapter.	PhotoKoja compone las imágenes en la CPU. La ventana aún puede usar el adaptador gráfico.
+	Koja Photo is using the CPU image compositor. The window may still use your graphics adapter.	Koja Photo compone las imágenes en la CPU. La ventana aún puede usar el adaptador gráfico.
 	Retry GPU requires a restart. Save your work first.	Reintentar la GPU requiere reiniciar. Guarde primero su trabajo.
 	Keep Using CPU	Seguir usando CPU
 	Retry GPU	Reintentar GPU
@@ -2557,7 +2557,7 @@ fontWeight	Italic	Cursiva
 	Color to Alpha…	Color a alfa…
 	Transparency Threshold	Umbral de transparencia
 	Opacity Threshold	Umbral de opacidad
-	PhotoKoja — Screen Color Picker	PhotoKoja — Selector de color de pantalla
+	Koja Photo — Screen Color Picker	Koja Photo — Selector de color de pantalla
 
 	Rasterize svg groups deeper than	Rasterizar grupos SVG con mayor profundidad
 	0 turns this threshold off; SVG groups nested deeper than 100 levels are always rasterized.	0 desactiva este umbral; los grupos SVG anidados a más de 100 niveles siempre se rasterizan.
@@ -3323,7 +3323,7 @@ layerLabel	No Color	Sin color
 	Restart Required	Es necesario reiniciar
 	Restart	Reiniciar
 	Quit	Salir
-	Quit PhotoKoja	Salir de PhotoKoja
+	Quit Koja Photo	Salir de Koja Photo
 	Close Window	Cerrar ventana
 	New Window	Nueva ventana
 	Open Image	Abrir imagen
@@ -3817,7 +3817,7 @@ layerLabel	No Color	Sin color
 	Mezzotint	Grabado
 	Mosaic	Mosaico
 	Motion Blur	Desenfoque de movimiento
-	Native file drag-and-drop is not supported on Wayland yet. Use File › Open, or run PhotoKoja under XWayland with `WAYLAND_DISPLAY= photocraft`.	Arrastrar y soltar archivos de forma nativa aún no es compatible con Wayland. Use Archivo › Abrir o ejecute PhotoKoja mediante XWayland con `WAYLAND_DISPLAY= photocraft`.
+	Native file drag-and-drop is not supported on Wayland yet. Use File › Open, or run Koja Photo under XWayland with `WAYLAND_DISPLAY= photocraft`.	Arrastrar y soltar archivos de forma nativa aún no es compatible con Wayland. Use Archivo › Abrir o ejecute Koja Photo mediante XWayland con `WAYLAND_DISPLAY= photocraft`.
 	Neon Glow	Resplandor de neón
 	New Guide Layout	Nuevo diseño de guías
 	New Video Layer from File	Nueva capa de vídeo desde archivo
@@ -3991,9 +3991,9 @@ layerLabel	No Color	Sin color
 	Saved {path}; image assets: {n} in {dir}	Se guardó {path}; recursos de imagen: {n} en {dir}
 	{message} (notes: {n}; {warning})	{message} (notas: {n}; {warning})
 	Preferences can't be saved	No se pueden guardar las preferencias
-	PhotoKoja keeps retrying; until a save succeeds, preference changes are lost when it closes.	PhotoKoja seguirá intentándolo; hasta que el guardado se complete, los cambios de preferencias se perderán al cerrar.
+	Koja Photo keeps retrying; until a save succeeds, preference changes are lost when it closes.	Koja Photo seguirá intentándolo; hasta que el guardado se complete, los cambios de preferencias se perderán al cerrar.
 	GPU retry scheduled	Reintento de GPU programado
-	Save your work and restart PhotoKoja to retry GPU acceleration. CPU rendering remains active for this session.	Guarde su trabajo y reinicie PhotoKoja para volver a intentar la aceleración por GPU. La interpretación por CPU seguirá activa durante esta sesión.
+	Save your work and restart Koja Photo to retry GPU acceleration. CPU rendering remains active for this session.	Guarde su trabajo y reinicie Koja Photo para volver a intentar la aceleración por GPU. La interpretación por CPU seguirá activa durante esta sesión.
 	GPU device was lost; using the CPU renderer.	Se perdió el dispositivo GPU; se usará el renderizador por CPU.
 	GPU error; using the CPU renderer.	Error de GPU; se usará el renderizador por CPU.
 	Couldn't open {name}: {error}	No se pudo abrir {name}: {error}
@@ -4104,7 +4104,7 @@ navigator	Zoom	Zoom
 	{name} (Photoshop)	{name} (Photoshop)
 	{message} ({note})	{message} ({note})
 @plural	Loaded {n} action from {file}|Loaded {n} actions from {file}	Se cargó {n} acción de {file}|Se cargaron {n} acciones de {file}
-@plural	{n} step has no PhotoKoja equivalent yet|{n} steps have no PhotoKoja equivalent yet	{n} paso aún no tiene equivalente en PhotoKoja|{n} pasos aún no tienen equivalente en PhotoKoja
+@plural	{n} step has no Koja Photo equivalent yet|{n} steps have no Koja Photo equivalent yet	{n} paso aún no tiene equivalente en Koja Photo|{n} pasos aún no tienen equivalente en Koja Photo
 @plural	Saved {n} action to {file}|Saved {n} actions to {file}	Se guardó {n} acción en {file}|Se guardaron {n} acciones en {file}
 @plural	{n} step with no Photoshop equivalent left out|{n} steps with no Photoshop equivalent left out	{n} paso sin equivalente en Photoshop omitido|{n} pasos sin equivalente en Photoshop omitidos
 
@@ -4154,7 +4154,7 @@ navigator	Zoom	Zoom
 	Clear Selected Guides	Borrar guías seleccionadas
 	Delete this set	Eliminar este conjunto
 	New Set…	Nuevo conjunto…
-	PhotoKoja Defaults	Valores por defecto de PhotoKoja
+	Koja Photo Defaults	Valores por defecto de Koja Photo
 	Save a list of these shortcuts as a web page	Guardar una lista de estos métodos abreviados como página web
 	Save the changes to this set	Guardar los cambios en este conjunto
 	Save these shortcuts as a .kys file	Guardar estos métodos abreviados como archivo .kys
