@@ -498,8 +498,10 @@ pub fn body(app: &mut crate::PhotocraftApp, ui: &mut egui::Ui, f: &mut Map<Strin
     let t = Tokens::get(ui.ctx());
     let cat = get_s(f, "__category", "Recent");
     let mut create = false;
+    // A narrow window (a phone) stacks the presets above their details and wraps the tabs.
+    let narrow = ui.available_width() < 780.0;
     // Category tabs.
-    ui.horizontal(|ui| {
+    let mut tabs = |ui: &mut egui::Ui| {
         ui.spacing_mut().item_spacing.x = 18.0;
         for name in CATEGORIES.iter().map(|c| c.0).chain(["Saved"]) {
             let on = cat == name;
@@ -514,7 +516,15 @@ pub fn body(app: &mut crate::PhotocraftApp, ui: &mut egui::Ui, f: &mut Map<Strin
                 f.insert("__category".into(), json!(name));
             }
         }
-    });
+    };
+    if narrow {
+        ui.horizontal_wrapped(|ui| {
+            ui.spacing_mut().item_spacing.y = 10.0;
+            tabs(ui);
+        });
+    } else {
+        ui.horizontal(tabs);
+    }
     ui.add_space(6.0);
     widgets::hairline(ui);
     ui.add_space(8.0);
@@ -531,10 +541,11 @@ pub fn body(app: &mut crate::PhotocraftApp, ui: &mut egui::Ui, f: &mut Map<Strin
         })
         .collect();
     let chosen = get_s(f, "__preset", "");
-    ui.horizontal_top(|ui| {
+    let layout = if narrow { egui::Layout::top_down(egui::Align::Min) } else { egui::Layout::left_to_right(egui::Align::Min) };
+    ui.with_layout(layout, |ui| {
         // Left: preset grid.
         ui.vertical(|ui| {
-            ui.set_width(520.0);
+            ui.set_width(if narrow { ui.available_width() } else { 520.0 });
             if cat == "Saved" {
                 create |= saved_presets(app, ui, f);
                 return;
@@ -543,8 +554,10 @@ pub fn body(app: &mut crate::PhotocraftApp, ui: &mut egui::Ui, f: &mut Map<Strin
             ui.add_space(6.0);
             let card = vec2(164.0, 112.0);
             // Up to 20 recent documents: scroll past three rows rather than grow the dialog.
-            egui::ScrollArea::vertical().id_salt("new-document-presets").max_height(3.0 * (card.y + 8.0)).show(ui, |ui| {
-                for row in presets.chunks(3) {
+            let per_row = if narrow { ((ui.available_width() + 8.0) / (card.x + 8.0)).floor().clamp(1.0, 3.0) as usize } else { 3 };
+            let rows = if narrow { 1.6 } else { 3.0 };
+            egui::ScrollArea::vertical().id_salt("new-document-presets").max_height(rows * (card.y + 8.0)).show(ui, |ui| {
+                for row in presets.chunks(per_row) {
                     ui.horizontal(|ui| {
                         ui.spacing_mut().item_spacing.x = 8.0;
                         for c in row {
@@ -605,7 +618,7 @@ pub fn body(app: &mut crate::PhotocraftApp, ui: &mut egui::Ui, f: &mut Map<Strin
         ui.add_space(10.0);
         // Right: Preset Details.
         ui.vertical(|ui| {
-            ui.set_width(260.0);
+            ui.set_width(if narrow { ui.available_width().min(320.0) } else { 260.0 });
             ui.label(RichText::new(tl!("PRESET DETAILS")).size(11.0).color(t.text_faint));
             ui.add_space(4.0);
             // Keep the canonical English default in state; only the TextEdit shows a translation.

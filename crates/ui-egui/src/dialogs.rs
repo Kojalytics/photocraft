@@ -210,25 +210,27 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
         let modal = show_modal(modal, ctx, id, resizable_dialog(&fields), interactive, |ui| {
             sizing = ui.is_sizing_pass();
             let available = ui.available_size();
+            // No dialog is wider than the window (a phone's is narrower than most dialogs).
+            let cap = (ctx.content_rect().width() - 24.0).max(200.0);
             // A dialog of a few short fields (`__compact`, Fit Image) is narrower (#4673): the title
             // rule and the button row fill the width they are given, so it needs its own maximum too.
             let compact = d.fields.contains_key("__compact");
             // The curve editor caps its graph allocation at 300 points (#5113).
             let curves = fields.get("__adjust").and_then(Value::as_str) == Some("curves");
             if !compact {
-                ui.set_min_width(if curves { 300.0 } else { 380.0 });
+                ui.set_min_width(if curves { 300.0_f32 } else { 380.0 }.min(cap));
             }
             let wide = crate::prefs_ui::width(&d.fields, (ctx.content_rect().width() - 48.0).max(380.0));
             if let Some(w) = wide {
-                ui.set_min_width(w.min(460.0));
+                ui.set_min_width(w.min(460.0).min(cap));
             }
             if d.kind == DialogKind::NewDocument {
-                ui.set_min_width(800.0);
+                ui.set_min_width(800.0_f32.min(cap));
             }
             // The About window: room for the contributor table, the same width on every tab.
             let about_tabs = d.kind == DialogKind::About && d.fields.get("systemInfo").and_then(Value::as_bool) != Some(true);
             if about_tabs {
-                ui.set_min_width(700.0);
+                ui.set_min_width(700.0_f32.min(cap));
             }
             ui.set_max_width(wide.unwrap_or(if d.kind == DialogKind::NewDocument {
                 800.0
@@ -242,19 +244,19 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
                 300.0
             } else {
                 440.0
-            }));
+            }).min(cap));
             if web {
                 ui.set_max_width(available.x);
                 ui.set_min_size(available);
             } else if let Some(w) = crate::file_ui::dialog_width(&d.fields) {
-                ui.set_min_width(w);
-                ui.set_max_width(w);
+                ui.set_min_width(w.min(cap));
+                ui.set_max_width(w.min(cap));
             }
             // Duplicate Layer… is a fixed small grid (labels + 260 pt fields ≈ 352 pt):
             // the generic 380 pt minimum left a dead strip on its right.
             if crate::duplicate_layer_ui::owns(&d.fields) {
-                ui.set_min_width(360.0);
-                ui.set_max_width(360.0);
+                ui.set_min_width(360.0_f32.min(cap));
+                ui.set_max_width(360.0_f32.min(cap));
             }
             if color_picker {
                 ui.set_width(crate::color_picker_ui::CONTENT_WIDTH);
@@ -278,7 +280,10 @@ pub fn show(app: &mut PhotocraftApp, ctx: &egui::Context) {
             crate::field_tab::begin(ui.ctx());
             match d.kind {
                 DialogKind::NewDocument => {
-                    if crate::new_doc_ui::body(app, ui, &mut fields) {
+                    // A short window (a phone) scrolls the body rather than cut it off.
+                    let max_h = (ctx.content_rect().height() - 190.0).max(160.0);
+                    let body = egui::ScrollArea::vertical().id_salt("new-document-body").max_height(max_h).show(ui, |ui| crate::new_doc_ui::body(app, ui, &mut fields));
+                    if body.inner {
                         outcome = Some(true);
                     }
                 }
