@@ -94,6 +94,10 @@ pub fn start() {
                         app.services.auto_zoom = Some(crate::phone::zoom());
                         photocraft_ui_egui::dock::close_for_phone(&mut app);
                     }
+                    // Kojalytics: a visit opens a picture to try, built of layers (`?blank`: the start screen).
+                    if !query().contains("blank") {
+                        open_sample(&mut app);
+                    }
                     if !preset_warnings.is_empty() {
                         photocraft_ui_egui::notices::post(&mut app, i18n::t("Some brush presets could not be loaded"), preset_warnings, true, None);
                     }
@@ -197,6 +201,41 @@ fn guard_unload(unsaved: Arc<AtomicBool>) {
     });
     if window.add_event_listener_with_callback("beforeunload", cb.as_ref().unchecked_ref()).is_ok() {
         cb.forget();
+    }
+}
+
+/// "Summer evening by the lake", drawn with the app's own commands so every part is a layer to try
+/// things on: a sky gradient, clouds (Screen), a sun, two hills, the lake, the sun's reflection
+/// (Screen), a rendered tree and a type layer. Its names are German with the German interface,
+/// otherwise English. Opened clean: leaving the page doesn't ask about it.
+fn open_sample(app: &mut photocraft_ui_egui::PhotocraftApp) {
+    use serde_json::json;
+    let de = photocraft_ui_egui::i18n::Lang::from_pref(&app.session.prefs().interface.language).code() == "de";
+    let t = |german: &'static str, english: &'static str| if de { german } else { english };
+    let steps = [
+        ("file.new", json!({"width": 1200, "height": 800, "name": t("Sommerabend am See", "Summer evening by the lake")})),
+        ("layer.renameLayer", json!({"name": t("Hintergrund", "Background")})),
+        ("paint.gradient", json!({"from": [600, 0], "to": [600, 600], "stops": [[0, "#1e1b4b"], [0.4, "#7c3aed"], [0.75, "#f97316"], [1, "#fde68a"]]})),
+        ("layer.new.layer", json!({"name": t("Wolken", "Clouds"), "mode": "Screen", "opacity": 0.35})),
+        ("filter.render.clouds", json!({"seed": 7})),
+        ("shape.create", json!({"kind": "ellipse", "rect": [480, 352, 240, 240], "fill": {"gradient": {"stops": [[0, "#fff7d6"], [1, "#fdba74"]], "style": "radial"}}, "name": t("Sonne", "Sun")})),
+        ("shape.create", json!({"kind": "ellipse", "rect": [-225, 480, 900, 390], "fill": "#312e81", "name": t("Hügel links", "Hill, left")})),
+        ("shape.create", json!({"kind": "ellipse", "rect": [615, 510, 825, 345], "fill": "#4c1d95", "name": t("Hügel rechts", "Hill, right")})),
+        ("shape.create", json!({"kind": "rect", "rect": [0, 600, 1200, 200], "fill": {"gradient": {"stops": [[0, "#0c4a6e"], [1, "#082f49"]], "angle": -90}}, "name": t("See", "Lake")})),
+        ("shape.create", json!({"kind": "ellipse", "rect": [450, 592, 300, 128], "fill": {"gradient": {"stops": [[0, "#fde68a"], [1, "#000000"]], "style": "radial"}}, "name": t("Spiegelung", "Reflection")})),
+        ("layer.setProps", json!({"opacity": 0.75, "blend": "Screen"})),
+        ("filter.render.tree", json!({"x": 0.16, "y": 0.66, "size": 0.42, "newLayer": true, "seed": 3})),
+        ("layer.renameLayer", json!({"name": t("Baum", "Tree")})),
+        ("type.create", json!({"x": 68, "y": 120, "text": t("Sommerabend am See", "Summer evening by the lake"), "font": "Inter", "size": 48, "color": "#ffffff", "name": t("Titel", "Title")})),
+    ];
+    for (id, params) in steps {
+        if let Err(e) = app.run(id, params) {
+            log::error!("sample picture, {id}: {e}");
+            return;
+        }
+    }
+    if let Some(doc) = app.session.active_mut() {
+        doc.saved_revision = doc.revision;
     }
 }
 
