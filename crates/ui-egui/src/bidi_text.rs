@@ -148,7 +148,7 @@ mod tests {
 
     #[test]
     fn left_to_right_text_is_untouched_and_not_copied() {
-        for text in ["PhotoKoja", "Layer 1", "", "Background copy (2)", "日本語のレイヤー"] {
+        for text in ["Koja Photo", "Layer 1", "", "Background copy (2)", "日本語のレイヤー"] {
             assert!(matches!(visual(text), Cow::Borrowed(t) if t == text), "{text}");
         }
     }
@@ -169,16 +169,16 @@ mod tests {
         // A left-to-right name with an Arabic word at the end is left as it is.
         assert_eq!(visual("Layer 1 نص"), "Layer 1 نص");
         // Latin inside an Arabic name stays readable.
-        assert_eq!(visual("نص PhotoKoja هنا"), "هنا PhotoKoja نص");
+        assert_eq!(visual("نص Koja Photo هنا"), "هنا Koja Photo نص");
     }
 
     /// #5385 review: the title bar's line is left to right as a whole, so a right-to-left
     /// document name keeps "— PhotoKoja" after it, at the right.
     #[test]
     fn the_title_line_stays_left_to_right_around_a_right_to_left_name() {
-        assert_eq!(visual_ltr("*صورة.psd — PhotoKoja"), "*صورة.psd — PhotoKoja");
-        assert_eq!(visual_ltr("لاشي مكتوب.png — PhotoKoja"), "مكتوب لاشي.png — PhotoKoja");
-        assert!(matches!(visual_ltr("Untitled-1 — PhotoKoja"), Cow::Borrowed(_)));
+        assert_eq!(visual_ltr("*صورة.psd — Koja Photo"), "*صورة.psd — Koja Photo");
+        assert_eq!(visual_ltr("لاشي مكتوب.png — Koja Photo"), "مكتوب لاشي.png — Koja Photo");
+        assert!(matches!(visual_ltr("Untitled-1 — Koja Photo"), Cow::Borrowed(_)));
     }
 
     /// #5385 review: a right-to-left name that doesn't fit keeps its first words and ends with

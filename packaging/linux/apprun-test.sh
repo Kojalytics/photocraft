@@ -138,7 +138,7 @@ rm -rf "$XDG_DATA_HOME"
 am_desktop="$XDG_DATA_HOME/applications/photocraft-AM.desktop"
 printf '[Desktop Entry]
 Type=Application
-Name=PhotoKoja
+Name=Koja Photo
 Exec=photocraft %%F
 Icon=%s
 ' "$APP_ID" >"$am_desktop"

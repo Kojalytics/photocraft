@@ -33,9 +33,9 @@
     <string>vi</string>
   </array>
   <key>CFBundleDisplayName</key>
-  <string>PhotoKoja</string>
+  <string>Koja Photo</string>
   <key>CFBundleName</key>
-  <string>PhotoKoja</string>
+  <string>Koja Photo</string>
   <key>CFBundleExecutable</key>
   <string>PhotoKoja</string>
   <key>CFBundleIdentifier</key>
@@ -69,23 +69,23 @@
   <key>NSRequiresAquaSystemAppearance</key>
   <false/>
   <key>NSHumanReadableCopyright</key>
-  <string>Copyright © the PhotoKoja authors. MIT OR Apache-2.0.</string>
+  <string>Copyright © the Koja Photo authors. MIT OR Apache-2.0.</string>
 
-  <!-- PhotoKoja's own format. -->
+  <!-- Koja Photo's own format. -->
   <key>UTExportedTypeDeclarations</key>
   <array>
     <dict>
       <key>UTTypeIdentifier</key>
       <string>com.kojalytics.photocraft.document</string>
       <key>UTTypeDescription</key>
-      <string>PhotoKoja Document</string>
+      <string>Koja Photo Document</string>
       <key>UTTypeConformsTo</key>
       <array>
         <string>public.data</string>
         <string>public.image</string>
       </array>
       <key>UTTypeIconFile</key>
-      <string>PhotoKoja</string>
+      <string>Koja Photo</string>
       <key>UTTypeTagSpecification</key>
       <dict>
         <key>public.filename-extension</key>
@@ -181,13 +181,13 @@
   <array>
     <dict>
       <key>CFBundleTypeName</key>
-      <string>PhotoKoja Document</string>
+      <string>Koja Photo Document</string>
       <key>CFBundleTypeRole</key>
       <string>Editor</string>
       <key>LSHandlerRank</key>
       <string>Owner</string>
       <key>CFBundleTypeIconFile</key>
-      <string>PhotoKoja</string>
+      <string>Koja Photo</string>
       <key>LSItemContentTypes</key>
       <array><string>com.kojalytics.photocraft.document</string></array>
     </dict>
