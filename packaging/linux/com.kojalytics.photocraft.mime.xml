@@ -3,7 +3,7 @@
      Installed to /usr/share/mime/packages/ (update-mime-database runs on install). -->
 <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
   <mime-type type="application/x-photocraft">
-    <comment>PhotoKoja document</comment>
+    <comment>Koja Photo document</comment>
     <icon name="com.kojalytics.photocraft"/>
     <glob pattern="*.pcraft"/>
   </mime-type>

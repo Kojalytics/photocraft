@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  PhotoKoja MSI (WiX Toolset v5: `dotnet tool install -g wix`, plus the UI and Util extensions:
+  Koja Photo MSI (WiX Toolset v5: `dotnet tool install -g wix`, plus the UI and Util extensions:
   `wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2`). Built by package.ps1:
 
     wix build photocraft.wxs -arch x64 -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext
@@ -9,26 +9,26 @@
 
   Per-machine install with a setup wizard that names the version: Welcome, install folder
   (Program Files\PhotoKoja by default, remembered for upgrades), Ready, a progress page, and a
-  Finish page with a ticked "Launch PhotoKoja" box. Installs a Start Menu shortcut, makes
-  PhotoKoja the owner of `.pcraft`, and offers it under "Open with" for PSD/PSB and the image
+  Finish page with a ticked "Launch Koja Photo" box. Installs a Start Menu shortcut, makes
+  Koja Photo the owner of `.pcraft`, and offers it under "Open with" for PSD/PSB and the image
   formats it reads (without taking over the user's default app for them), plus photocraft-cli.
   `msiexec /qn` still installs silently.
 -->
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package
-      Name="PhotoKoja"
+      Name="Koja Photo"
       Manufacturer="Kojalytics"
       Version="$(var.Version)"
       UpgradeCode="99993A06-FAFD-5287-AE26-D94655CB3001"
       Scope="perMachine"
       Compressed="yes"
       Language="1033">
-    <SummaryInformation Description="PhotoKoja image editor" Manufacturer="Kojalytics" />
+    <SummaryInformation Description="Koja Photo image editor" Manufacturer="Kojalytics" />
     <!-- Same-version upgrades let successive pre-releases of one X.Y.Z replace each other
          (MSI versions are numeric, so 1.2.3-rc.1 and 1.2.3-rc.2 are both 1.2.3). -->
     <MajorUpgrade AllowSameVersionUpgrades="yes"
-        DowngradeErrorMessage="A newer version of PhotoKoja is already installed." />
+        DowngradeErrorMessage="A newer version of Koja Photo is already installed." />
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 
     <!-- MSI caches this icon using its Id as the filename. Advertised shortcuts to an
@@ -49,7 +49,7 @@
       <RegistrySearch Id="PreviousInstallFolder" Root="HKLM" Key="Software\PhotoKoja" Name="InstallDir" Type="raw" />
     </Property>
 
-    <Feature Id="Main" Title="PhotoKoja" Level="1">
+    <Feature Id="Main" Title="Koja Photo" Level="1">
       <ComponentGroupRef Id="PhotocraftFiles" />
     </Feature>
 
@@ -71,8 +71,8 @@
     <Property Id="PhotocraftVersion" Value="$(var.DisplayVersion)" />
 
     <!-- Finish page: say where to find the app, and offer to start it (ticked by default). -->
-    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="PhotoKoja $(var.DisplayVersion) is installed. You can start it any time from the Start menu." />
-    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch PhotoKoja" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="Koja Photo $(var.DisplayVersion) is installed. You can start it any time from the Start menu." />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Koja Photo" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="WixShellExecTarget" Value="[#PhotocraftExe]" />
     <!-- Runs in the wizard's own (unelevated) process, so the app starts as the user, not as admin. -->
@@ -83,13 +83,13 @@
     <ComponentGroup Id="PhotocraftFiles" Directory="INSTALLFOLDER">
       <Component Id="PhotocraftApp" Guid="80D946BD-2D0C-5193-9E85-EA4E3B289B9D">
         <File Id="PhotocraftExe" Source="$(var.BinDir)\photocraft.exe" KeyPath="yes">
-          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="PhotoKoja"
-              Description="PhotoKoja image editor" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
+          <Shortcut Id="StartMenuShortcut" Directory="ProgramMenuFolder" Name="Koja Photo"
+              Description="Koja Photo image editor" WorkingDirectory="INSTALLFOLDER" Advertise="yes"
               Icon="PhotocraftIcon.exe" IconIndex="0" />
         </File>
 
-        <!-- .pcraft: PhotoKoja's own format; PhotoKoja is its default app. -->
-        <ProgId Id="Photocraft.Document" Description="PhotoKoja Document" Icon="PhotocraftExe" IconIndex="0">
+        <!-- .pcraft: Koja Photo's own format; Koja Photo is its default app. -->
+        <ProgId Id="Photocraft.Document" Description="Koja Photo Document" Icon="PhotocraftExe" IconIndex="0">
           <Extension Id="pcraft" ContentType="application/x-photocraft">
             <Verb Id="open" Command="Open" TargetFile="PhotocraftExe" Argument="&quot;%1&quot;" />
           </Extension>
@@ -121,7 +121,7 @@
         <RegistryValue Root="HKLM" Key="Software\Classes\.ico\OpenWithProgids" Name="Photocraft.Image" Value="" Type="string" />
 
         <!-- "Open with" app list and the Run dialog (Win+R "photocraft"). -->
-        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\photocraft.exe" Name="FriendlyAppName" Value="PhotoKoja" Type="string" />
+        <RegistryValue Root="HKLM" Key="Software\Classes\Applications\photocraft.exe" Name="FriendlyAppName" Value="Koja Photo" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\photocraft.exe\shell\open\command" Value="&quot;[#PhotocraftExe]&quot; &quot;%1&quot;" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\photocraft.exe\SupportedTypes" Name=".pcraft" Value="" Type="string" />
         <RegistryValue Root="HKLM" Key="Software\Classes\Applications\photocraft.exe\SupportedTypes" Name=".psd" Value="" Type="string" />

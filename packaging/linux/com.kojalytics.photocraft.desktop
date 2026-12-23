@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=PhotoKoja
+Name=Koja Photo
 GenericName=Image Editor
 Comment=Edit photos and layered PSD documents
 Exec=photocraft %F

@@ -319,8 +319,8 @@ pub fn load_bytes(app: &mut PhotocraftApp, name: &str, bytes: &[u8]) -> Result<V
         let note = crate::i18n::trn(
             crate::i18n::current(),
             unsupported as u64,
-            "{n} step has no PhotoKoja equivalent yet",
-            "{n} steps have no PhotoKoja equivalent yet",
+            "{n} step has no Koja Photo equivalent yet",
+            "{n} steps have no Koja Photo equivalent yet",
         );
         let template = "{message} ({note})";
         crate::i18n::fmt(tl!(template), &[("message", &loaded), ("note", &note)])
