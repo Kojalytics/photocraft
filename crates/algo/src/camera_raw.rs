@@ -166,6 +166,10 @@ pub struct CameraRaw {
     pub vignette_highlights: f32,
     /// `highlightPriority | colorPriority | paintOverlay`.
     pub vignette_style: String,
+    /// The box the vignette closes around, in parts of the developed area (x0, y0, x1, y1): the
+    /// canvas, where a cropped photo reaches past it. None: the whole area.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vignette_frame: Option<[f32; 4]>,
     pub seed: u32,
     /// Pixel-size multiplier for previews on downsampled proxies (radii in px scale by it).
     pub pixel_scale: f32,
@@ -225,6 +229,7 @@ impl Default for CameraRaw {
             vignette_feather: 50.0,
             vignette_highlights: 0.0,
             vignette_style: "highlightPriority".into(),
+            vignette_frame: None,
             seed: 0,
             pixel_scale: 1.0,
             encoding_gamma: 0.0,
@@ -604,7 +609,7 @@ pub fn develop(px: &mut [[f32; 4]], w: usize, h: usize, p: &CameraRaw, float: bo
     }
     // 3. Tone. Highlights and Shadows: a local Laplacian filter (see `local_tone`).
     if p.highlights != 0.0 || p.shadows != 0.0 {
-        local_tone::apply(px, w, h, p.shadows, p.highlights, Encoding::of(p.encoding_gamma));
+        local_tone::apply(px, w, h, p.shadows, p.highlights, Encoding::of(p.encoding_gamma), p.pixel_scale < 1.0);
     }
     if !p.local_tone_neutral() && [p.contrast, p.texture, p.clarity].iter().any(|v| *v != 0.0) {
         let l: Vec<f32> = px.iter().map(|q| luma([q[0], q[1], q[2]]).max(0.0)).collect();
@@ -772,16 +777,17 @@ fn luminance_points(px: &[[f32; 4]], w: usize, h: usize, enc: Encoding) -> (f32,
     let f = w.max(h).div_ceil(256).max(1);
     let (sw, sh) = (w.div_ceil(f), h.div_ceil(f));
     let mut sum = vec![[0.0f64; 4]; sw * sh];
-    for y in 0..h {
-        for x in 0..w {
-            let q = px[y * w + x];
-            let s = &mut sum[(y / f) * sw + x / f];
-            for c in 0..3 {
-                s[c] += f64::from(enc.decode(q[c]).clamp(0.0, 1.0));
+    par_rows(&mut sum, sw, 1, |sy, cells| {
+        for row in px[sy * f * w..(sy * f + f).min(h) * w].chunks(w) {
+            for (x, q) in row.iter().enumerate() {
+                let s = &mut cells[x / f];
+                for c in 0..3 {
+                    s[c] += f64::from(enc.decode(q[c]).clamp(0.0, 1.0));
+                }
+                s[3] += 1.0;
             }
-            s[3] += 1.0;
         }
-    }
+    });
     let cells: Vec<[f32; 3]> = sum.iter().filter(|s| s[3] > 0.0).map(|s| [0, 1, 2].map(|c| (s[c] / s[3]) as f32)).collect();
     if cells.is_empty() {
         return (0.0, 1.0);
@@ -935,7 +941,9 @@ fn vignette(px: &mut [[f32; 4]], w: usize, h: usize, p: &CameraRaw) {
     let round = p.vignette_roundness.clamp(-100.0, 100.0) / 100.0;
     let hl = p.vignette_highlights.clamp(0.0, 100.0) / 100.0;
     let style = p.vignette_style.as_str();
-    let (cx, cy) = (w as f32 / 2.0, h as f32 / 2.0);
+    let [x0, y0, x1, y1] = p.vignette_frame.filter(|f| f.iter().all(|v| v.is_finite()) && f[2] > f[0] && f[3] > f[1]).unwrap_or([0.0, 0.0, 1.0, 1.0]);
+    let (left, top) = (x0 * w as f32, y0 * h as f32);
+    let (cx, cy) = (((x1 - x0) * w as f32 / 2.0).max(0.5), ((y1 - y0) * h as f32 / 2.0).max(0.5));
     // Roundness: 0 follows the frame's aspect, +1 a circle, −1 a rounded rectangle.
     let (ax, ay) = if round >= 0.0 {
         let r = cx.min(cy) + (cx.max(cy) - cx.min(cy)) * (1.0 - round);
@@ -949,7 +957,7 @@ fn vignette(px: &mut [[f32; 4]], w: usize, h: usize, p: &CameraRaw) {
     let edge1 = inner + feather * 0.5 * (1.4 - inner) + 0.02;
     par_rows(px, w, 1, |y, row| {
         for (x, q) in row.iter_mut().enumerate() {
-            let (dx, dy) = (((x as f32 + 0.5 - cx) / ax).abs(), ((y as f32 + 0.5 - cy) / ay).abs());
+            let (dx, dy) = (((x as f32 + 0.5 - left - cx) / ax).abs(), ((y as f32 + 0.5 - top - cy) / ay).abs());
             let r = (dx.powf(pw) + dy.powf(pw)).powf(1.0 / pw);
             let m = smoothstep(edge0, edge1, r);
             if m <= 0.0 {

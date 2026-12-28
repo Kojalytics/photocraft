@@ -21,7 +21,7 @@
 //! 3.7–14.3.
 
 use super::{Encoding, luma};
-use crate::photo_util::par_rows;
+use crate::photo_util::{par_map, par_rows};
 
 /// Spacing of the fast filter's reference values in stops. Its remapping changes within about
 /// half a stop, and coefficients interpolated across wider gaps show as contour lines on smooth
@@ -31,6 +31,10 @@ const REF_STEP: f32 = 0.125;
 /// The filter runs on a copy at most this many pixels across; the change it makes is brought back
 /// to full size by a guided upsampling, so a preview and the full image agree.
 const WORK_SIDE: usize = 1600;
+/// The same on a reduced preview, which follows a moving slider.
+const PREVIEW_SIDE: usize = 560;
+/// Up to this many pixels the references run side by side, each with a pyramid of its own.
+const SIDE_BY_SIDE: usize = 400_000;
 /// Knots of the strength curves over the surroundings' place in the image range (0 … 1).
 const KNOTS: usize = 5;
 
@@ -206,8 +210,8 @@ fn llf(u: &Plane, remap: impl Fn(f32, f32) -> f32 + Sync) -> Plane {
     }
     let refs = (((hi - lo) / REF_STEP).ceil() as usize + 1).clamp(2, 96);
     let step = (hi - lo) / (refs - 1) as f32;
-    let mut lap: Vec<Vec<f32>> = g[..n - 1].iter().map(|p| vec![0.0; p.v.len()]).collect();
-    for k in 0..refs {
+    let empty = || -> Vec<Vec<f32>> { g[..n - 1].iter().map(|p| vec![0.0; p.v.len()]).collect() };
+    let add = |lap: &mut Vec<Vec<f32>>, k: usize| {
         let r = lo + step * k as f32;
         let mut m = Plane { w: u.w, h: u.h, v: u.v.clone() };
         rows(&mut m.v, u.w, |_, row| {
@@ -229,6 +233,20 @@ fn llf(u: &Plane, remap: impl Fn(f32, f32) -> f32 + Sync) -> Plane {
                 }
             });
         }
+    };
+    // Every coefficient has a weight from two neighbouring references at most, so the order in
+    // which the parts are summed doesn't change it.
+    let parts = if u.v.len() <= SIDE_BY_SIDE { refs.min(8) } else { 1 };
+    let mut laps = par_map(parts, |t| {
+        let mut lap = empty();
+        (refs * t / parts..refs * (t + 1) / parts).for_each(|k| add(&mut lap, k));
+        lap
+    });
+    let mut lap = laps.swap_remove(0);
+    for other in laps {
+        for (a, b) in lap.iter_mut().zip(other) {
+            a.iter_mut().zip(b).for_each(|(a, b)| *a += b);
+        }
     }
     let mut o = Plane { w: g[n - 1].w, h: g[n - 1].h, v: g[n - 1].v.clone() };
     for l in (0..n - 1).rev() {
@@ -244,8 +262,8 @@ fn llf(u: &Plane, remap: impl Fn(f32, f32) -> f32 + Sync) -> Plane {
 /// The `q` quantile (0 … 1) of `v`.
 fn quantile(v: &[f32], q: f32) -> f32 {
     let mut s = v.to_vec();
-    s.sort_by(f32::total_cmp);
-    s[((s.len() - 1) as f32 * q).round() as usize]
+    let at = ((s.len() - 1) as f32 * q).round() as usize;
+    *s.select_nth_unstable_by(at, f32::total_cmp).1
 }
 
 /// 1st and 99th percentiles of the log luminance on a copy at most 256 pixels across.
@@ -306,14 +324,20 @@ fn shadows_pass(u: &Plane, amount: f32) -> Plane {
 }
 
 /// Applies Shadows and Highlights (−100 … 100) to straight RGBA pixels encoded with `enc`.
-pub(crate) fn apply(px: &mut [[f32; 4]], w: usize, h: usize, shadows: f32, highlights: f32, enc: Encoding) {
+/// `preview`: the pixels are a reduced copy shown while a slider moves.
+pub(crate) fn apply(px: &mut [[f32; 4]], w: usize, h: usize, shadows: f32, highlights: f32, enc: Encoding, preview: bool) {
     if (shadows == 0.0 && highlights == 0.0) || w < 2 || h < 2 {
         return;
     }
     const FLOOR: f32 = 1.0 / 65536.0;
-    let u = Plane { w, h, v: px.iter().map(|q| (luma([0, 1, 2].map(|c| enc.decode(q[c]))).max(0.0) + FLOOR).log2()).collect() };
+    let mut u = Plane { w, h, v: vec![0.0; w * h] };
+    par_rows(&mut u.v, w, 1, |y, row| {
+        for (o, q) in row.iter_mut().zip(&px[y * w..]) {
+            *o = (luma([0, 1, 2].map(|c| enc.decode(q[c]))).max(0.0) + FLOOR).log2();
+        }
+    });
     // The filter on a copy at most WORK_SIDE across (box-averaged in log).
-    let f = w.max(h).div_ceil(WORK_SIDE).max(1);
+    let f = w.max(h).div_ceil(if preview { PREVIEW_SIDE } else { WORK_SIDE }).max(1);
     let small = if f == 1 { Plane { w, h, v: u.v.clone() } } else { shrink(&u, f) };
     let mut o = Plane { w: small.w, h: small.h, v: small.v.clone() };
     if highlights != 0.0 {
@@ -456,7 +480,7 @@ mod tests {
     #[test]
     fn a_flat_image_is_unchanged() {
         let mut px = grey(64, 48, |_, _| 0.4);
-        apply(&mut px, 64, 48, 100.0, -100.0, SRGB);
+        apply(&mut px, 64, 48, 100.0, -100.0, SRGB, false);
         assert!(px.iter().all(|q| (q[0] - 0.4).abs() < 1e-5));
     }
 
@@ -466,7 +490,7 @@ mod tests {
         // moves either): the bright half stays, and no halo forms on either side of the edge.
         let (w, h) = (256, 128);
         let mut px = grey(w, h, |x, _| if x < w / 2 { 0.1 } else { 0.6 });
-        apply(&mut px, w, h, 100.0, 0.0, SRGB);
+        apply(&mut px, w, h, 100.0, 0.0, SRGB, false);
         let row = &px[64 * w..65 * w];
         assert!((row[w / 2 + 1][0] - 0.6).abs() < 0.002 && (row[w - 5][0] - 0.6).abs() < 0.002);
         let (far, near) = (row[10][0], row[w / 2 - 1][0]);
@@ -491,7 +515,7 @@ mod tests {
         };
         for (s, hl, want) in [(100.0, 0.0, 165.3), (0.0, -100.0, 89.6)] {
             let mut px = image(0.5);
-            apply(&mut px, n, n, s, hl, SRGB);
+            apply(&mut px, n, n, s, hl, SRGB, false);
             let got = px[175 * n + 100][0] * 255.0;
             assert!((got - want).abs() < 5.0, "{s} {hl}: {got} vs {want}");
         }
@@ -501,7 +525,7 @@ mod tests {
     fn highlights_lower_a_bright_area_and_keep_the_darkest() {
         let (w, h) = (192, 192);
         let mut px = grey(w, h, |x, y| if (64..128).contains(&x) && (64..128).contains(&y) { 0.8 } else { 0.2 });
-        apply(&mut px, w, h, 0.0, -100.0, SRGB);
+        apply(&mut px, w, h, 0.0, -100.0, SRGB, false);
         assert!(px[96 * w + 96][0] < 0.75, "{}", px[96 * w + 96][0]);
         assert!((px[5 * w + 5][0] - 0.2).abs() < 0.01, "{}", px[5 * w + 5][0]);
     }
@@ -515,7 +539,7 @@ mod tests {
         let mut px = grey(w, h, |x, _| crate::photo_util::linear_to_srgb((x as f32 / (w - 1) as f32 * 8.0 - 9.0).exp2()));
         for (s, hl) in [(100.0, 0.0), (0.0, -100.0), (-100.0, 100.0)] {
             let mut p = px.clone();
-            apply(&mut p, w, h, s, hl, SRGB);
+            apply(&mut p, w, h, s, hl, SRGB, false);
             let row: Vec<f32> = (0..w).map(|x| crate::photo_util::srgb_to_linear(p[24 * w + x][0]).max(1e-6).log2()).collect();
             let steps: Vec<f32> = row.windows(2).map(|d| d[1] - d[0]).collect();
             assert!(steps.iter().all(|d| *d > 0.0), "{s} {hl}: the ramp reverses");
@@ -531,7 +555,7 @@ mod tests {
     fn the_result_does_not_depend_on_the_image_size() {
         let at = |n: usize| {
             let mut px = grey(n, n, |x, y| if x < n / 3 || y < n / 4 { 0.08 } else { 0.7 });
-            apply(&mut px, n, n, 70.0, -60.0, SRGB);
+            apply(&mut px, n, n, 70.0, -60.0, SRGB, false);
             [px[(n / 8) * n + n / 8][0], px[(3 * n / 4) * n + 3 * n / 4][0]]
         };
         let (a, b) = (at(96), at(384));

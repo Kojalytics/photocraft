@@ -337,7 +337,7 @@ fn crop_doc(doc: &mut Document, cmd: &str, r: Rect, delete_pixels: bool, extensi
             surf.write_interleaved(keep, &saved);
         }
     }
-    crate::canvas_geom::refresh(doc, crate::canvas_geom::Refresh::Shapes);
+    crate::canvas_geom::refresh(doc, crate::canvas_geom::Refresh::Filtered);
     Ok(())
 }
 

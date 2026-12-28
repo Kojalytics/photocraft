@@ -30,7 +30,7 @@ struct Entry {
 static STAGES: Mutex<Vec<Entry>> = Mutex::new(Vec::new());
 const ENTRIES: usize = 64;
 /// Accounted tile bytes; a stage larger than this on its own isn't kept.
-pub const BUDGET: usize = 768 << 20;
+pub const BUDGET: usize = if cfg!(target_os = "ios") { 384 << 20 } else { 768 << 20 };
 
 /// The first stage: what placing `bytes` (the source contents) through the smart object's
 /// transform, warp or perspective gives at pixel format `fmt` on `canvas`.

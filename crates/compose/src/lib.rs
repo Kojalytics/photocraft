@@ -403,6 +403,12 @@ pub fn render_reduced_damage(doc: &Document, w: u32, h: u32, damage: Rect) -> Bu
     render_reduced_in_bands(doc, doc.bounds(), w, h, Some(damage), 0)
 }
 
+/// [`render_reduced_damage`] within `rect` of the document: the part of
+/// [`render_reduced_rect`]`(doc, rect, w, h)` that a change to `damage` can affect.
+pub fn render_reduced_rect_damage(doc: &Document, rect: Rect, w: u32, h: u32, damage: Rect) -> Buffer {
+    render_reduced_in_bands(doc, rect, w, h, Some(damage), 0)
+}
+
 /// [`render_reduced_rect`] (or, with `damage`, [`render_reduced_damage`]) of area `b` with an
 /// explicit band height (see [`render_bands`]).
 fn render_reduced_in_bands(doc: &Document, b: Rect, w: u32, h: u32, damage: Option<Rect>, band_rows: i32) -> Buffer {

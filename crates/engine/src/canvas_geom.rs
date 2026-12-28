@@ -176,6 +176,8 @@ pub(crate) fn transform_geometry(doc: &mut Document, a: &Affine) {
 pub(crate) enum Refresh {
     /// Shapes only (their pixels are clipped to the canvas, which may have grown).
     Shapes,
+    /// Shapes, and smart objects with filters: some act on the canvas (a vignette).
+    Filtered,
     /// Type, shapes and smart objects (after a resampling map). Smart objects whose source is
     /// unavailable keep their (already mapped) cache.
     All,
@@ -188,7 +190,7 @@ pub(crate) fn refresh(doc: &mut Document, what: Refresh) {
                 LayerContent::Group(g) => rec(snapshot, &mut g.children, what),
                 LayerContent::Shape(sh) => crate::vector_cmds::refresh_shape(snapshot, sh),
                 LayerContent::Text(t) if what == Refresh::All => crate::type_cmds::refresh(snapshot, t),
-                LayerContent::Smart(_) if what == Refresh::All => {
+                LayerContent::Smart(sm) if what == Refresh::All || (what == Refresh::Filtered && !sm.smart_filters.is_empty()) => {
                     let _ = crate::smart_cmds::refresh_layer(snapshot, l);
                 }
                 _ => {}

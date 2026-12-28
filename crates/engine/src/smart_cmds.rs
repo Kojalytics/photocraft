@@ -146,7 +146,7 @@ struct CacheEntry {
 /// a smart object never decodes its contents again.
 static SOURCE_CACHE: Mutex<Vec<CacheEntry>> = Mutex::new(Vec::new());
 const CACHE_ENTRIES: usize = 32;
-const CACHE_BYTES: usize = 1 << 30;
+const CACHE_BYTES: usize = if cfg!(target_os = "ios") { 256 << 20 } else { 1 << 30 };
 
 fn cache_key(bytes: &[u8], fmt: PixelFormat) -> CacheKey {
     (*blake3::hash(bytes).as_bytes(), fmt)
@@ -326,7 +326,14 @@ pub fn apply_smart_filters(placed: &Surface, sm: &SmartObject, canvas: Rect) -> 
 /// requesting session's authority denies the filter's params: callers surface the error instead of
 /// rendering (and caching) unfiltered pixels.
 fn apply_smart_filter(f: &SmartFilter, cur: &Surface, canvas: Rect, extent: Rect) -> Result<Surface> {
-    let out = match crate::filters::apply_filter_to_surface(&f.command, &f.params, cur, canvas, None, extent)? {
+    // A cropped photo keeps what lies outside: the vignette closes around what is left.
+    let framed = (f.command == "filter.cameraRaw" && extent != canvas && f.params.get("vignetteAmount").and_then(Value::as_f64).is_some_and(|v| v != 0.0)).then(|| {
+        let mut p = f.params.clone();
+        let part = |v: i32, from: i32, side: u32| f64::from(v - from) / f64::from(side.max(1));
+        p["vignetteFrame"] = json!([part(canvas.x0, extent.x0, extent.width()), part(canvas.y0, extent.y0, extent.height()), part(canvas.x1, extent.x0, extent.width()), part(canvas.y1, extent.y0, extent.height())]);
+        p
+    });
+    let out = match crate::filters::apply_filter_to_surface(&f.command, framed.as_ref().unwrap_or(&f.params), cur, canvas, None, extent)? {
         // Unknown ids (e.g. Photoshop filters we don't implement) leave the pixels alone.
         Some(out) => out,
         None => cur.clone(),
